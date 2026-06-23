@@ -1,0 +1,167 @@
+what i will learn in first 10 steps:
+How a shell reads, parses, and runs commands (it’s not magic!)
+What a REPL is and how it works under the hood
+How commands like echo run, vs. external ones (like cursor)
+What $PATH means and its role in identifying executable files
+How running commands require spawning OS processes and exits
+In the advanced stages, you'll discover new programming ideas, such as parsing complex syntax and process management.
+
+As your code gets complex, you’ll be forced to structure and refactor it - to avoid regressions and to make adding new features easier.
+
+**YOU SHOULD KNOW BASIC SHELL SCRIPTING**
+BASIC DIAGRAM:
+![alt text](image-1.png)
+
+points that i seen:
+
+1.**No Automatic Newline**: Unlike the standard print() function in Python 3, **sys.stdout.write()** does not automatically append a newline (\n) character. The output will remain on the same line until a newline character is explicitly written or the buffer is flushed.
+
+2.**Builtins vs executables**
+A builtin is a command that is part of the shell itself. The code for these commands is built directly into the shell's binary. Because they are part of the shell, they execute very quickly and do not need to spawn a new process.
+
+Common examples include cd, pwd and echo.
+cd is buildin  rather than executable becoz it changes the shell's internal state
+*type command is to check whether a command is build in or executable!
+
+Executables are binary files stored on your computer's hard drive, usually in directories like /bin or /usr/bin.
+
+When you run an executable (like ls, grep, and cat), the shell searches through a list of directories to find the file. Once found, it executes the file as a new process.
+
+3.
+**Shell prompt**: The text that indicates a shell is ready for commands{Basically $}.
+**PS1 variable**: The primary environment variable used to define the prompt's content.
+**Escape sequences**: Special codes like \u, \h, and \w that show dynamic information.
+**Command substitution**: Using $(command) to include command output in prompts.
+**Colors**: ANSI escape codes can add color to a shell prompt.
+For more details on PS1 and other prompt variables, check out the Bash manual.
+
+4.**type builtin command is used to search for executable files using PATH.**
+
+The PATH Environment Variable
+The system PATH variable is an environment variable that tells the operating system where to look for executable programs and commands when you run them from a command line or terminal. It allows you to execute tools (e.g., python, java, git) from any directory without typing the full file path. 
+Key details regarding the PATH variable:
+Command Resolution: When you type a command, the operating system checks the directories listed in the PATH variable to find the corresponding executable file.
+Convenience: It allows you to run commonly used commands directly from the command line, preventing "not recognized" errors.
+Global Access: Programs listed in the PATH can be accessed from any location in the file system.
+Operating Systems: Used in Windows, Linux, and macOS to manage executable locations.
+Configuration: It can be configured in the Control Panel on Windows, or via shell startup files (e.g., .bashrc, .zshrc) in Linux/Unix. 
+
+5. **Information regarding PATH system variable**
+PATH variable: An environment variable containing a colon-separated list of directories.{All the Directories in path are separated with some seperator [either ';' or':'] based on particular operating system such as windows or linuc/macos}
+Searching PATH: A shell searches the PATH directories from left to right and executes the first match it finds.
+Modifying PATH: New directories can be appended to the variable to include custom executable locations.
+
+6.
+   **External programs** executed in a shell with arguments are simply other executable files on the computer that the shell is directed to run, often to perform specific actions like listing files, managing processes, or configuring the system . 
+The shell acts as an intermediary (a command-line interpreter) that receives a command, processes any accompanying arguments, and passes them to the operating system's kernel for execution. 
+
+![alt text](image.png)
+
+Script :
+#!/bin/bash
+echo "Starting script"
+while [ "$1" != "" ]; do
+    echo "Processing argument: $1"
+    shift
+done
+
+Command:
+./shift_example.sh apple banana cherry
+
+7.**Operating System (OS) APIs** are sets of rules, protocols, and functions that allow applications to request services, manage resources, and interact with hardware (e.g., file systems, memory, networking) without direct, low-level coding. They act as an intermediary, commonly known as "system calls," providing a secure, high-level abstraction for developers to create software that runs on the OS. {see the first picture that is pasted}
+ 
+ - **C & C++**is the native language of most operating systems (Windows, Linux, macOS). 
+  APIs are exposed through libraries (DLLs on Windows, .so files on Linux/Unix). Functions are called directly, as the language maps closely to the underlying C ABI (Application Binary Interface).
+Examples: open(), read(), write(), close() (POSIX on Linux); CreateFile(), CreateProcess() (Windows API).
+
+- **Python**
+Python interacts with the OS through high-level modules, often wrapping C libraries. 
+How it works: It uses standard library modules that abstract away the system-specific calls.
+Examples:
+os module: os.open(), os.mkdir() (file system operations).
+subprocess module: subprocess.run() (process management). 
+
+ # read this when you are free: [If you build (simple shell) they will come](https://medium.com/@birnbera/if-you-build-simple-shell-they-will-come-855a28e2558b)
+
+ 
+8.The shell can execute programs that are not in your PATH variable, but only if you provide a specific path to the executable. The PATH variable is a list of directories the shell searches when you enter a command without specifying a directory. 
+**How the Shell Finds Executables**
+When you type a command:
+The shell first checks if the command is an alias or a built-in shell command (like cd or echo).
+If not a built-in or alias, the shell checks if the command name contains a forward slash (/) character.
+If it contains a /, the shell treats it as a file path (either absolute, like /bin/ls, or relative, like ./my_script.sh) and attempts to execute the file at that specific location. The PATH variable is not used in this case.
+If it does not contain a /, the shell searches for an executable file with that name in the directories listed in your PATH environment variable, in the order they are listed. It executes the first matching file it finds. If no match is found, it returns a "command not found" error. 
+**Types of External Programs Executed in the Shell**
+*Binary Executables*: Compiled programs stored in system directories (e.g., /bin, /usr/bin, /usr/local/bin). Common examples include ls, cat, grep, find, cp, and mv.
+*Shell Scripts*: Text files containing a sequence of commands, usually starting with a "shebang" line (e.g., #!/bin/bash or #!/bin/zsh) that tells the system which interpreter to use.
+*Interpreter Scripts*: Scripts written in other languages (e.g., Python, Perl, Ruby) that are executed by the shell invoking the appropriate interpreter.
+*Compiled Binaries in Custom Locations*: Custom tools compiled by a user and placed in a directory listed in the PATH environment variable, such as ~/bin or ~/local/bin.
+*Administrative/System Tools*: Commands found in /sbin or /usr/sbin, such as iptables, fdisk, or reboot, which often require superuser privileges. 
+
+
+
+9. To **Run External Program in python using python's subprocess**
+   https://www.digitalocean.com/community/tutorials/how-to-use-subprocess-to-run-external-programs-in-python-3
+   The fundamental usage involves passing the command and its arguments as a list of strings to subprocess.run(). This approach is more secure than using shell=True because it prevents shell injection vulnerabilities. The most straightforward way to run a command is using subprocess.run(), passing the command and its arguments as a list of strings. 
+    
+    code snippet:
+      command = ['echo', 'Hello, World!']
+         result = subprocess.run(command, capture_output=True, text=True)
+
+   10. **HOW THE VENV WORKS AND HOW DO SHELL IDENTIFIES THEM AND WHERE THEY ARE STORED IN PATH VARIABLE**
+
+   activating a virtual environment is precisely the mechanism used to temporarily modify that PATH variable. 
+Here is how it works:
+Activation Modifies PATH: Running the activate script (e.g., source venv/bin/activate) prepends the virtual environment's bin (or Scripts on Windows) directory to your shell's PATH.
+Prioritization: Because the virtual environment directory is added to the beginning of the PATH, the shell finds the Python interpreter and tools inside that virtual environment first.
+Context: Once activated, the shell acts within that environment, ensuring python and pip commands target the virtual environment rather than the global system, often indicated by (venv) in the terminal prompt. 
+Therefore, activating a virtual environment is the method to make the shell recognize it. 
+
+11. **Handling all the commands such as pwd, cd {absolute_path}, cd ../, cd ./, cd ./dir(sub directories), cd ~**
+      import syntaxs:
+          os.getcwd()  ->gives the present working directory(pwd)
+          os.path.expanduser('~')  -># expand an initial tilde (~) or ~user component in a given path to the specified user's home directory
+          os.chdir("any specific path") -> changes the directory to any specific path
+          
+   see the geeks for geeks article which has clear explanation:
+   https://www.geeksforgeeks.org/python/python-os-chdir-method/
+   https://www.geeksforgeeks.org/python/python-os-path-expanduser-method/
+
+
+12.  THE below part of the code is used to split the single quotes and print properly for echo command but instead of the below code , i started using shelx module because:
+shlex.split() understands:
+Single quotes
+Double quotes
+Escaped spaces
+Proper shell-like parsing rules
+It performs lexical analysis — the same first stage real shells use.
+READ the documentation for better understanding: [shlex documentation](https://docs.python.org/3/library/shlex.html)
+this is source code for shlex: [shlex source_code](https://github.com/python/cpython/blob/main/Lib/shlex.py)
+def echo_program(argstring:str)->str:
+   string_to_be_printed=""
+   i=0
+   while(i<len(argstring)):
+      if(argstring[i]=="'"):
+         literal=""
+         j=i+1
+         while(j<len(argstring) and argstring[j]!="'"):
+            literal+=argstring[j]
+            j+=1
+         string_to_be_printed+=literal
+         i=j+1
+      else:
+         if(argstring[i]!=" "):
+            string_to_be_printed+=argstring[i]
+            i=i+1
+         else:
+            if(argstring[i-1]==" "):
+               i=i+1
+            else:
+               string_to_be_printed+=argstring[i]
+               i=i+1
+         
+
+   return string_to_be_printed
+
+
+13. shlex module which i imported has almost covering up so many things nearly 4-5 stages, without any change in code change lines....if possible in last, remove the shlex and write the 
